@@ -1,7 +1,6 @@
 package team.carrypigeon.backend.starter.config;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -25,15 +24,12 @@ class ApplicationYamlDefaultsTests {
     @Test
     @DisplayName("application yaml uses direct realtime default")
     void applicationYaml_usesDirectRealtimeDefault() throws IOException {
-        try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream("application.yaml")) {
-            assertThat(inputStream).isNotNull();
-            String yaml = new String(inputStream.readAllBytes(), StandardCharsets.UTF_8);
+        String yaml = readStarterApplicationYaml();
 
-            assertThat(yaml).contains("realtime:");
-            assertThat(yaml).contains("host: 127.0.0.1");
-            assertThat(yaml).contains("port: 18080");
-            assertThat(yaml).doesNotContain("CP_CHAT_REALTIME_ENABLED");
-        }
+        assertThat(yaml).contains("realtime:");
+        assertThat(yaml).contains("host: 127.0.0.1");
+        assertThat(yaml).contains("port: 18080");
+        assertThat(yaml).doesNotContain("CP_CHAT_REALTIME_ENABLED");
     }
 
     /**
@@ -42,13 +38,10 @@ class ApplicationYamlDefaultsTests {
     @Test
     @DisplayName("application yaml password login enabled default is true")
     void applicationYaml_passwordLoginEnabledDefault_isTrue() throws IOException {
-        try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream("application.yaml")) {
-            assertThat(inputStream).isNotNull();
-            String yaml = new String(inputStream.readAllBytes(), StandardCharsets.UTF_8);
+        String yaml = readStarterApplicationYaml();
 
-            assertThat(yaml).contains("password-login:");
-            assertThat(yaml).contains("enabled: true");
-        }
+        assertThat(yaml).contains("password-login:");
+        assertThat(yaml).contains("enabled: true");
     }
 
     /**
@@ -73,7 +66,7 @@ class ApplicationYamlDefaultsTests {
     }
 
     /**
-     * 验证仓库根本地外部配置提供本地调试所需的 JWT 默认值。
+     * 验证仓库根本地外部配置提供本地调试所需的 JWT 与文件 share-key 默认值。
      */
     @Test
     @DisplayName("local external yaml includes development jwt secret")
@@ -85,8 +78,23 @@ class ApplicationYamlDefaultsTests {
         String yaml = Files.readString(localConfigPath, StandardCharsets.UTF_8);
 
         assertThat(yaml).contains("secret: carrypigeon-local-dev-jwt-secret-change-me-32");
+        assertThat(yaml).contains("share-key:");
+        assertThat(yaml).contains("secret: carrypigeon-local-file-share-key-secret-32");
         assertThat(yaml).contains("spring:");
         assertThat(yaml).contains("datasource:");
         assertThat(yaml).contains("redis:");
+    }
+
+    /**
+     * 读取启动模块内置 application.yaml 文本。
+     * 边界：直接读源文件，验证的是仓库默认配置而不是资源拷贝结果。
+     */
+    private static String readStarterApplicationYaml() throws IOException {
+        Path sourcePath = Path.of("src/main/resources/application.yaml");
+        if (!Files.exists(sourcePath)) {
+            sourcePath = Path.of("application-starter/src/main/resources/application.yaml");
+        }
+        assertThat(sourcePath).exists();
+        return Files.readString(sourcePath, StandardCharsets.UTF_8);
     }
 }

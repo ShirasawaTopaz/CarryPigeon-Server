@@ -35,7 +35,16 @@ public interface MessageMapper extends BaseMapper<MessageEntity> {
             @Param("limit") int limit
     );
 
+    /**
+     * 按频道查询指定消息 ID 之后的消息。
+     *
+     * @param channelId 频道 ID
+     * @param afterMessageId 开区间下界（不包含该 ID）
+     * @param limit 返回条数上限
+     * @return 按 message_id 升序的消息列表
+     */
     @Select("""
+            <script>
             SELECT message_id, sender_id, channel_id, domain, domain_version,
                    data, send_time, mentions, preview, status
             FROM chat_message
@@ -43,6 +52,7 @@ public interface MessageMapper extends BaseMapper<MessageEntity> {
               AND message_id <![CDATA[ > ]]> #{afterMessageId}
             ORDER BY message_id ASC
             LIMIT #{limit}
+            </script>
             """)
     List<MessageEntity> findByChannelIdAfter(
             @Param("channelId") long channelId,
